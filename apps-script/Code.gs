@@ -30,6 +30,20 @@ function subirFoto(base64, mime, autor) {
   return true;
 }
 
+/** Recibe fotos desde la página en GitHub Pages (evita el problema de varias cuentas de Google). */
+function doPost(e) {
+  let respuesta;
+  try {
+    const d = JSON.parse(e.postData.contents);
+    subirFoto(d.base64, d.mime, d.autor);
+    respuesta = { ok: true };
+  } catch (err) {
+    respuesta = { ok: false, error: String((err && err.message) || err) };
+  }
+  return ContentService.createTextOutput(JSON.stringify(respuesta))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
 /** Ejecútala una vez desde el editor para autorizar el acceso a Drive y probar el ID. */
 function probar() {
   Logger.log('Carpeta OK: ' + DriveApp.getFolderById(FOLDER_ID).getName());
