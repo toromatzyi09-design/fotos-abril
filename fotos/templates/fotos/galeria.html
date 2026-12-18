@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galería — {{ titulo }}</title>
+<style>
+  body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #faf7f5; color: #2b2024; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px; }
+  header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+  h1 { font-size: 1.4rem; margin: 0; }
+  a.boton { background: #e8475f; color: #fff; padding: 10px 16px; border-radius: 10px; text-decoration: none; font-weight: 600; }
+  a.sec { background: #fff; color: #2b2024; border: 1px solid #ddd; }
+  details { margin: 16px 0; background: #fff; border: 1px solid #eee; border-radius: 12px; padding: 12px 16px; }
+  details img { width: 220px; display: block; margin: 12px 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 16px; }
+  .grid a { display: block; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: #eee; }
+  .grid img { width: 100%; height: 100%; object-fit: cover; }
+  .vacio { text-align: center; padding: 60px 0; opacity: .6; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>{{ fotos|length }} foto{{ fotos|length|pluralize }}</h1>
+    <div>
+      <a class="boton sec" href="?k={{ k }}">Actualizar</a>
+      {% if fotos %}<a class="boton" href="{% url 'zip' slug %}?k={{ k }}">Descargar todo (.zip)</a>{% endif %}
+    </div>
+  </header>
+
+  <details>
+    <summary><strong>QR para los invitados</strong></summary>
+    <img src="{% url 'qr' slug %}?k={{ k }}" alt="Código QR">
+    <p>Apunta a: <code>{{ url_invitados }}</code></p>
+    <a class="boton" href="{% url 'tarjeta' slug %}?k={{ k }}" target="_blank">Tarjetas para imprimir</a>
+    <a class="boton sec" href="{% url 'qr' slug %}?k={{ k }}&descargar=1">Solo el QR (PNG)</a>
+  </details>
+
+  {% if fotos %}
+  <div class="grid">
+    {% for f in fotos %}
+      <a href="{% url 'archivo' slug f.archivo %}?k={{ k }}" target="_blank" title="{{ f.autor|default:'invitado' }}">
+        <img loading="lazy" src="{% url 'archivo' slug f.miniatura %}?k={{ k }}" alt="">
+      </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="vacio">Aún no hay fotos.</p>
+  {% endif %}
+</main>
+</body>
+</html>

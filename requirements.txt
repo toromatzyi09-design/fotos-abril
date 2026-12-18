@@ -1,0 +1,6 @@
+Django>=5.1,<6
+gunicorn>=22
+Pillow>=10.4
+pillow-heif>=0.18
+qrcode>=7.4
+dj-database-url>=2.2

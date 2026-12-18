@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Tarjetas QR — {{ titulo }}</title>
+<style>
+  @page { size: letter; margin: 0; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font-family: system-ui, -apple-system, sans-serif; color: #2b2024; background: #eee; }
+  .barra { padding: 12px; text-align: center; background: #fff; }
+  .barra button { background: #d63f74; color: #fff; border: 0; padding: 10px 18px; border-radius: 10px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+  .hoja { width: 8.5in; height: 11in; margin: 16px auto; background: #fff; display: grid;
+    grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+  .tarjeta { border: 1px dashed #ccc; padding: .3in .25in; display: flex; flex-direction: column; align-items: center;
+    justify-content: space-between; text-align: center;
+    background:
+      radial-gradient(circle at 12% 18%, rgba(246,179,209,.6) 0 1.5px, transparent 2.5px) 0 0/22px 22px,
+      #fff7fb; }
+  .portada { width: 1.9in; height: 1.9in; border-radius: 14px; background: #fff; box-shadow: 0 0 0 2px #f6b3d1; }
+  h1 { font-size: 22px; }
+  .qr { width: 1.85in; height: 1.85in; background: #fff; padding: 6px; border-radius: 10px; box-shadow: 0 0 0 2px #d63f74; }
+  .qr img { width: 100%; height: 100%; display: block; }
+  .texto { font-size: 14px; line-height: 1.3; }
+  .texto strong { color: #d63f74; font-size: 16px; }
+  @media print { body { background: #fff; } .barra { display: none; } .hoja { margin: 0; } .tarjeta { border-color: #ddd; } }
+</style>
+</head>
+<body>
+<div class="barra"><button onclick="print()">Imprimir</button> &nbsp;Hoja carta, 4 tarjetas. Imprime en color, sin márgenes ni encabezados.</div>
+<div class="hoja">
+  {% for _ in tarjetas %}
+  <div class="tarjeta">
+    <img class="portada" src="{% url 'portada' slug %}" alt="">
+    <h1 class="recorte">{{ titulo }}</h1>
+    <div class="qr"><img src="{% url 'qr' slug %}?k={{ k }}" alt="QR"></div>
+    <div class="texto"><strong>📸 ¡Comparte tus fotos!</strong><br>Escanea con la cámara de tu celular<br>y sube las fotos de la fiesta.</div>
+  </div>
+  {% endfor %}
+</div>
+{% include "fotos/_recorte.html" %}
+</body>
+</html>
