@@ -81,7 +81,8 @@ document.querySelectorAll(".recorte").forEach(el => {
 </script>
 
 <script>
-const MAX_LADO = 2560;
+const MAX_LADO = 1920;      // suficiente para imprimir 15x20 cm y mucho más ligera
+const EN_PARALELO = 2;       // fotos subiendo al mismo tiempo
 const autor = document.getElementById("autor");
 const input = document.getElementById("archivos");
 const estado = document.getElementById("estado");
@@ -109,7 +110,7 @@ input.addEventListener("change", () => {
   procesar();
 });
 
-// Reduce la foto en el celular (máx. 2560 px, JPEG 85): sube más rápido y ocupa menos Drive.
+// Reduce la foto en el celular (máx. 1920 px, JPEG 82): sube más rápido y ocupa menos Drive.
 async function comprimir(file) {
   try {
     const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
@@ -118,7 +119,7 @@ async function comprimir(file) {
     c.width = Math.round(bmp.width * esc);
     c.height = Math.round(bmp.height * esc);
     c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
-    const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.85));
+    const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.82));
     if (blob) return { blob, mime: "image/jpeg" };
   } catch (e) {}
   return { blob: file, mime: file.type || "image/jpeg" };  // si el navegador no la puede leer, va original
@@ -142,7 +143,25 @@ function enviar(base64, mime) {
 
 function pintar(extra = 0) {
   relleno.style.width = (total ? ((hechas + fallidas + extra) / total) * 100 : 0) + "%";
-  estado.textContent = `Subiendo ${Math.min(hechas + fallidas + 1, total)} de ${total}…`;
+  estado.textContent = `Subiendo… ${hechas + fallidas} de ${total} listas`;
+}
+
+async function subirUna({ file, celda }) {
+  let ok = false;
+  try {
+    const { blob, mime } = await comprimir(file);
+    const datos = await aBase64(blob);
+    for (let intento = 0; intento < 3 && !ok; intento++) {
+      try { await enviar(datos, mime); ok = true; }
+      catch (e) { await new Promise(r => setTimeout(r, 1500)); }
+    }
+  } catch (e) {}
+  if (ok) { hechas++; celda.className = "ok"; } else { fallidas++; celda.className = "error"; }
+  pintar();
+}
+
+async function trabajador() {
+  while (cola.length) await subirUna(cola.shift());
 }
 
 async function procesar() {
@@ -150,21 +169,9 @@ async function procesar() {
   trabajando = true;
   barra.style.display = "block";
   aviso.hidden = false;
+  pintar(0.15);
   while (cola.length) {
-    const { file, celda } = cola.shift();
-    pintar(0.1);
-    let ok = false;
-    try {
-      const { blob, mime } = await comprimir(file);
-      pintar(0.4);
-      const datos = await aBase64(blob);
-      for (let intento = 0; intento < 3 && !ok; intento++) {
-        try { await enviar(datos, mime); ok = true; }
-        catch (e) { await new Promise(r => setTimeout(r, 1500)); }
-      }
-    } catch (e) {}
-    if (ok) { hechas++; celda.className = "ok"; } else { fallidas++; celda.className = "error"; }
-    pintar();
+    await Promise.all(Array.from({ length: EN_PARALELO }, trabajador));
   }
   trabajando = false;
   aviso.hidden = true;
